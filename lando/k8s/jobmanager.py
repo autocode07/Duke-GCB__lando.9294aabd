@@ -364,9 +364,6 @@ class JobManager(object):
             self.cluster_api.delete_persistent_volume_claim(pvc.metadata.name)
 
     def cleanup_jobs_and_config_maps(self):
-        # Delete all Jobs
-        for job in self.cluster_api.list_jobs(label_selector=self.label_selector):
-            self.cluster_api.delete_job(job.metadata.name)
 
         # Delete all config maps
         for config_map in self.cluster_api.list_config_maps(label_selector=self.label_selector):
