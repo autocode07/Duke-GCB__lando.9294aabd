@@ -26,16 +26,26 @@ class JobStepTypes(object):
 
 class JobManager(object):
     def __init__(self, cluster_api, config, job):
+        """TODO: Implement this function"""
         self.cluster_api = cluster_api
         self.config = config
         self.job = job
         self.names = Names(job)
-        self.storage_class_name = config.storage_class_name
+    
+        # Set up default labels for all resources created by this job
         self.default_metadata_labels = {
             JobLabels.BESPIN_JOB: BESPIN_JOB_LABEL_VALUE,
-            JobLabels.JOB_ID: str(self.job.id),
+            JobLabels.JOB_ID: str(job.id)
         }
-        self.label_selector = '{}={}'.format(JobLabels.BESPIN_JOB, BESPIN_JOB_LABEL_VALUE)
+    
+        # Get storage class from config
+        self.storage_class_name = config.storage_class_name
+    
+        # Create label selector for finding resources belonging to this job
+        self.label_selector = '{}={},{}={}'.format(
+            JobLabels.BESPIN_JOB, BESPIN_JOB_LABEL_VALUE,
+            JobLabels.JOB_ID, str(job.id)
+        )
 
     def make_job_labels(self, job_step_type):
         labels = dict(self.default_metadata_labels)
