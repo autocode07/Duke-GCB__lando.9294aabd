@@ -66,17 +66,6 @@ class JobManager(object):
             labels=self.default_metadata_labels,
         )
 
-    def create_tmp_persistent_volume(self):
-        self.cluster_api.create_persistent_volume_claim(
-            self.names.tmp,
-            storage_size_in_g=TMP_VOLUME_SIZE_IN_G,
-            storage_class_name=self.storage_class_name,
-            labels=self.default_metadata_labels,
-        )
-
-    def create_stage_data_persistent_volumes(self):
-        self.create_job_data_persistent_volume()
-
     def create_stage_data_job(self, input_files):
         stage_data_config = StageDataConfig(self.job, self.config)
         self._create_stage_data_config_map(name=self.names.stage_data,
@@ -235,21 +224,6 @@ class JobManager(object):
                                 labels=labels)
         return self.cluster_api.create_job(self.names.organize_output, job_spec, labels=labels)
 
-    def _create_organize_output_config_map(self, name, filename, methods_document_content):
-        config_data = {
-            "bespin_job_id": self.job.id,
-            "destination_dir": Paths.OUTPUT_RESULTS_DIR,
-            "workflow_path": self.names.workflow_path,
-            "job_order_path": self.names.job_order_path,
-            "bespin_workflow_stdout_path": self.names.run_workflow_stdout_path,
-            "bespin_workflow_stderr_path": self.names.run_workflow_stderr_path,
-            "methods_template": methods_document_content,
-        }
-        payload = {
-            filename: json.dumps(config_data)
-        }
-        self.cluster_api.create_config_map(name=name, data=payload, labels=self.default_metadata_labels)
-
     def cleanup_organize_output_project_job(self):
         self.cluster_api.delete_config_map(self.names.organize_output)
         self.cluster_api.delete_job(self.names.organize_output)
@@ -292,20 +266,6 @@ class JobManager(object):
                                 container=container,
                                 labels=labels)
         return self.cluster_api.create_job(self.names.save_output, job_spec, labels=labels)
-
-    def _create_save_output_config_map(self, name, filename, share_dds_ids):
-        config_data = {
-            "destination": self.names.output_project_name,
-            "readme_file_path": Paths.REMOTE_README_FILE_PATH,
-            "paths": [Paths.OUTPUT_RESULTS_DIR],
-            "share": {
-                "dds_user_ids": share_dds_ids
-            }
-        }
-        payload = {
-            filename: json.dumps(config_data)
-        }
-        self.cluster_api.create_config_map(name=name, data=payload, labels=self.default_metadata_labels)
 
     def cleanup_save_output_job(self):
         self.cluster_api.delete_job(self.names.save_output)
@@ -351,10 +311,6 @@ class JobManager(object):
         if not readme_file_id:
             raise ValueError("Missing readme_file_id in pod annotations: {}".format(pods[0].metadata.name))
         return project_id, readme_file_id
-
-    def cleanup_record_output_project_job(self):
-        self.cluster_api.delete_job(self.names.record_output_project)
-        self.cluster_api.delete_persistent_volume_claim(self.names.output_data)
 
     def cleanup_all(self):
         self.cleanup_jobs_and_config_maps()
