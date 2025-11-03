@@ -17,11 +17,11 @@ class JobLabels(object):
 
 
 class JobStepTypes(object):
-    STAGE_DATA = "stage_data"
-    RUN_WORKFLOW = "run_workflow"
-    ORGANIZE_OUTPUT = "organize_output"
-    SAVE_OUTPUT = "save_output"
-    RECORD_OUTPUT_PROJECT = "record_output_project"
+    STAGE_DATA = 'stage_data'
+    RUN_WORKFLOW = 'run_workflow'
+    ORGANIZE_OUTPUT = 'organize_output'
+    SAVE_OUTPUT = 'save_output'
+    RECORD_OUTPUT_PROJECT = 'record_output_project'
 
 
 class JobManager(object):
