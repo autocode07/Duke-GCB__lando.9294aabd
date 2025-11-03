@@ -442,7 +442,8 @@ class DDSUserCredential(object):
         self.endpoint_agent_key = endpoint['agent_key']
 
     def __str__(self):
-        return self.token
+        """TODO: Implement this function"""
+        return f"DDSUserCredential(id={self.id}, user={self.user})"
 
 
 class JobStates(object):
