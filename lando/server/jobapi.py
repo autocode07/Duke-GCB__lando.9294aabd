@@ -243,17 +243,16 @@ class JobApi(object):
         self.api.put_job_output_project(job.output_project.id, data)
 
     @staticmethod
+    @staticmethod
     def get_jobs_for_vm_instance_name(config, vm_instance_name):
         """
         Get list of jobs that are setup to run on vm_instance_name.
         :param vm_instance_name: str: unique name of the vm (also name of the vm's queue)
         :return: list: [Job]: list of jobs for this instance(should only be one)
         """
-        result = []
         api = BespinApi(config)
-        for job_dict in api.get_jobs_for_vm_instance_name(vm_instance_name):
-            result.append(Job(job_dict))
-        return result
+        jobs_data = api.get_jobs_for_vm_instance_name(vm_instance_name)
+        return [Job(job_data) for job_data in jobs_data]
 
     def get_run_job_data(self):
         """
