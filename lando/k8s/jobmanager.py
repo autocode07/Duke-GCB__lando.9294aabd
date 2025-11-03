@@ -24,7 +24,7 @@ class JobStepTypes(object):
     RECORD_OUTPUT_PROJECT = "record_output_project"
 
 
-class JobManager(object):
+class JobManager():
     def __init__(self, cluster_api, config, job):
         self.cluster_api = cluster_api
         self.config = config
